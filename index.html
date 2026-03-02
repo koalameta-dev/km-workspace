@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1012" />
+  <title>Mobile Dev + Design Workspace</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- CodeMirror 5 (simple + works great on mobile) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/theme/material-darker.min.css" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/markdown/markdown.min.js"></script>
+
+  <!-- Markdown render + sanitize -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> <!-- marked available via jsDelivr  [oai_citation:2‡jsDelivr](https://www.jsdelivr.com/package/npm/marked?utm_source=chatgpt.com) -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script> <!-- DOMPurify on jsDelivr  [oai_citation:3‡jsDelivr](https://www.jsdelivr.com/package/npm/dompurify?utm_source=chatgpt.com) -->
+
+  <!-- SVG helper lib -->
+  <script src="https://cdn.jsdelivr.net/npm/svgjs@2.6.2/dist/svg.min.js"></script> <!-- svgjs on jsDelivr  [oai_citation:4‡jsDelivr](https://www.jsdelivr.com/package/npm/svgjs?utm_source=chatgpt.com) -->
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div class="title">Pocket Workspace</div>
+        <div class="subtitle">code • md • notes • svg</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btnExport">Export</button>
+      <label class="btn ghost">
+        Import
+        <input id="fileImport" type="file" accept="application/json" hidden />
+      </label>
+      <button class="btn ghost" id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="code" role="tab">Code</button>
+    <button class="tab" data-tab="md" role="tab">Markdown</button>
+    <button class="tab" data-tab="notes" role="tab">Notes</button>
+    <button class="tab" data-tab="svg" role="tab">SVG</button>
+    <button class="tab" data-tab="run" role="tab">Run</button>
+  </nav>
+
+  <main class="main">
+    <!-- CODE -->
+    <section class="panel active" id="tab-code">
+      <div class="panelHeader">
+        <div class="row">
+          <label class="field">
+            <span>Language</span>
+            <select id="codeLang">
+              <option value="javascript">JavaScript</option>
+              <option value="htmlmixed">HTML</option>
+              <option value="css">CSS</option>
+              <option value="markdown">Plain/MD</option>
+              <option value="xml">XML</option>
+            </select>
+          </label>
+
+          <label class="field grow">
+            <span>File name (optional)</span>
+            <input id="codeFilename" placeholder="scratch.js / index.html / styles.css ..." />
+          </label>
+
+          <button class="btn" id="btnSaveCode">Save</button>
+        </div>
+
+        <div class="row small">
+          <div class="hint">Tip: “Run” tab can preview HTML/CSS/JS you build here.</div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="editorWrap">
+          <textarea id="codeEditor"></textarea>
+        </div>
+
+        <aside class="sideList">
+          <div class="sideTitle">Saved snippets</div>
+          <div id="snippetList" class="list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MARKDOWN -->
+    <section class="panel" id="tab-md">
+      <div class="panelHeader">
+        <div class="row">
+          <button class="btn" id="btnNewMd">New</button>
+          <button class="btn ghost" id="btnSaveMd">Save</button>
+          <label class="field grow">
+            <span>Title</span>
+            <input id="mdTitle" placeholder="README ideas, devlog, etc" />
+          </label>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="editorWrap">
+          <textarea id="mdEditor"></textarea>
+        </div>
+        <div class="previewWrap">
+          <div class="preview" id="mdPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="panel" id="tab-notes">
+      <div class="panelHeader">
+        <div class="row">
+          <div class="hint">Autosaves as you type (local). Use Export if you want a backup.</div>
+        </div>
+      </div>
+
+      <div class="notesWrap">
+        <textarea id="notesArea" placeholder="Dump ideas, todos, random thoughts…"></textarea>
+      </div>
+    </section>
+
+    <!-- SVG -->
+    <section class="panel" id="tab-svg">
+      <div class="panelHeader">
+        <div class="row">
+          <button class="btn" id="btnSvgNew">New</button>
+          <button class="btn ghost" id="btnSvgFormat">Format</button>
+          <button class="btn ghost" id="btnSvgDownload">Download .svg</button>
+
+          <div class="divider"></div>
+
+          <button class="btn" id="btnAddRect">+ Rect</button>
+          <button class="btn" id="btnAddCircle">+ Circle</button>
+          <button class="btn" id="btnAddText">+ Text</button>
+
+          <label class="field grow">
+            <span>Canvas</span>
+            <div class="row tight">
+              <input id="svgW" type="number" min="1" value="960" />
+              <input id="svgH" type="number" min="1" value="456" />
+              <button class="btn ghost" id="btnSvgResize">Resize</button>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="editorWrap">
+          <textarea id="svgEditor"></textarea>
+        </div>
+        <div class="previewWrap">
+          <div class="svgStage" id="svgStage"></div>
+          <div class="hint small">Live preview. Edits update as you type. Shapes can be dragged.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUN -->
+    <section class="panel" id="tab-run">
+      <div class="panelHeader">
+        <div class="row">
+          <button class="btn" id="btnRunFromCode">Run from Code tab</button>
+          <button class="btn ghost" id="btnRunReset">Reset Preview</button>
+          <div class="hint grow">Runs in a sandboxed iframe (no server, just local preview).</div>
+        </div>
+      </div>
+
+      <div class="runWrap">
+        <iframe id="runFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footerText">
+      Saved locally on this device (LocalStorage). Use Export to backup/move devices.
+      GitHub Pages host is free + static.
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // PWA service worker (optional)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    }
+  </script>
+</body>
+</html>
