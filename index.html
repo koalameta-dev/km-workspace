@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 
-  <!-- CodeMirror 5 (simple + works great on mobile) -->
+  <!-- CodeMirror 5 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/theme/material-darker.min.css" />
 
@@ -21,11 +21,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/markdown/markdown.min.js"></script>
 
   <!-- Markdown render + sanitize -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script> <!-- marked available via jsDelivr  [oai_citation:2‡jsDelivr](https://www.jsdelivr.com/package/npm/marked?utm_source=chatgpt.com) -->
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script> <!-- DOMPurify on jsDelivr  [oai_citation:3‡jsDelivr](https://www.jsdelivr.com/package/npm/dompurify?utm_source=chatgpt.com) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script>
 
   <!-- SVG helper lib -->
-  <script src="https://cdn.jsdelivr.net/npm/svgjs@2.6.2/dist/svg.min.js"></script> <!-- svgjs on jsDelivr  [oai_citation:4‡jsDelivr](https://www.jsdelivr.com/package/npm/svgjs?utm_source=chatgpt.com) -->
+  <script src="https://cdn.jsdelivr.net/npm/svgjs@2.6.2/dist/svg.min.js"></script>
 </head>
 
 <body>
@@ -34,7 +34,7 @@
       <div class="dot"></div>
       <div>
         <div class="title">Pocket Workspace</div>
-        <div class="subtitle">code • md • notes • svg</div>
+        <div class="subtitle">code • md • notes • svg • fluxmo</div>
       </div>
     </div>
 
@@ -54,6 +54,7 @@
     <button class="tab" data-tab="notes" role="tab">Notes</button>
     <button class="tab" data-tab="svg" role="tab">SVG</button>
     <button class="tab" data-tab="run" role="tab">Run</button>
+    <button class="tab" data-tab="fluxmo" role="tab">FluxMo</button>
   </nav>
 
   <main class="main">
@@ -183,6 +184,54 @@
         <iframe id="runFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview"></iframe>
       </div>
     </section>
+
+    <!-- FLUXMO (LOCAL ONLY) -->
+    <section class="panel" id="tab-fluxmo">
+      <div class="panelHeader">
+        <div class="row">
+          <div class="hint grow">
+            FluxMo scratchpad is <b>local-only</b> (saved on this device). It is <b>not</b> pushed to GitHub unless you explicitly Export.
+          </div>
+          <button class="btn" id="btnFluxmoNew">New</button>
+          <button class="btn ghost" id="btnFluxmoSave">Save</button>
+          <button class="btn ghost" id="btnFluxmoWipe">Wipe local</button>
+        </div>
+
+        <div class="row small">
+          <label class="field grow">
+            <span>Title</span>
+            <input id="fluxmoTitle" placeholder="SamplerNode ideas, UI sketch v0.4, etc" />
+          </label>
+
+          <label class="field">
+            <span>Templates</span>
+            <select id="fluxmoTemplate">
+              <option value="">Insert template…</option>
+              <option value="vision">Vision / pillars</option>
+              <option value="samplenode">SampleNode rack outline</option>
+              <option value="juce">JUCE Main.cpp scratch</option>
+              <option value="todo">Today + TODO</option>
+            </select>
+          </label>
+
+          <button class="btn ghost" id="btnFluxmoInsert">Insert</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="editorWrap">
+          <textarea id="fluxmoEditor"></textarea>
+        </div>
+
+        <aside class="sideList">
+          <div class="sideTitle">Local FluxMo pages</div>
+          <div id="fluxmoList" class="list"></div>
+          <div class="hint small" style="margin-top:10px;">
+            Tip: use Export/Import to move these between devices without putting them on GitHub.
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -194,7 +243,6 @@
 
   <script src="app.js"></script>
   <script>
-    // PWA service worker (optional)
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(()=>{});
     }
